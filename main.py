@@ -1,36 +1,52 @@
-
-from fastapi import FastAPI
-
+from fastapi import FastAPI  # pyright: ignore[reportMissingImports]
+import mysql.connector  # pyright:ignore[reportMissingImports]
+from pydantic import BaseModel  # pyright: ignore[reportMissingImports]
 app = FastAPI()
 
-# Hello function
+# api for checking if the api is working or not
 @app.get("/")
-def hello():
-    return {"message": "Hello Vishwa"}
+def greet():
+    return {
+            "result": "Welcome to Day 03"
+        }
 
+# Database connection checking
+connection = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password="root123",
+    database="college_db"
+)
+print("Database connected successfully!!!!")
 
-# Addition
-@app.get("/add")
-def addition(a: float, b: float):
-    return {"result": a + b} 
+cursor = connection.cursor()
 
+query = """
+INSERT INTO students (name, email, course)
+VALUES (%s, %s, %s)
+"""
 
-# Subtraction
-@app.get("/subtract")
-def subtraction(a: float, b: float):
-    return {"result": a - b}
+values = ("Nupur", "nupur123@gmail.com", "MCA")
 
+cursor.execute(query, values)
 
-# Multiplication
-@app.get("/multiply")
-def multiplication(a: float, b: float):
-    return {"result": a * b}
+connection.commit()
 
+print("Student inserted successfully")
 
-# Division
-@app.get("/divide")
-def division(a: float, b: float):
-    if b == 0:
-        return {"error": "Cannot divide by zero"}
-
-    return {"result": a / b}
+@app.post("/login")
+def login(email: str):
+    cursor = connection.cursor()
+    query = "SELECT * FROM students WHERE email = %s"
+    values = (email,)
+    cursor.execute(query, values)
+    result = cursor.fetchone()
+    cursor.close()
+    if result:
+        return {
+            "message": "Login successful"
+        }
+    else:
+        return {
+            "message": "Email does not exist"
+        }
