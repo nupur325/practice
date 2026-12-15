@@ -26,10 +26,27 @@ INSERT INTO students (name, email, course)
 VALUES (%s, %s, %s)
 """
 
-values = ("Nupur", "nupur@gmail.com", "MCA")
+values = ("Nupur", "nupur123@gmail.com", "MCA")
 
 cursor.execute(query, values)
 
 connection.commit()
 
 print("Student inserted successfully")
+
+@app.post("/login")
+def login(email: str):
+    cursor = connection.cursor()
+    query = "SELECT * FROM students WHERE email = %s"
+    values = (email,)
+    cursor.execute(query, values)
+    result = cursor.fetchone()
+    cursor.close()
+    if result:
+        return {
+            "message": "Login successful"
+        }
+    else:
+        return {
+            "message": "Email does not exist"
+        }
